@@ -1,8 +1,8 @@
-import app from "./src/app.js";
 import dotenv from "dotenv";
-import { connectDB } from "./src/config/db.js";
+dotenv.config(); 
 
-dotenv.config();
+import app from "./src/app.js";
+import { connectDB } from "./src/config/db.js";
 
 connectDB();
 

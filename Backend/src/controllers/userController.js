@@ -4,18 +4,48 @@ import bcrypt from "bcryptjs";
 // GET ALL USERS
 export const getUsers = async (req, res) => {
   try {
-    const users = await User.find().select("-password");
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const limit = Math.min(parseInt(req.query.limit) || 10, 50);
+    const search = req.query.search?.trim() || "";
 
-    res.status(200).json({
+    const skip = (page - 1) * limit;
+
+    //ALWAYS FILTER role = user
+    let query = {
+      role: "user",
+    };
+
+    // SEARCH + ROLE FILTER COMBINED
+    if (search) {
+      query = {
+        role: "user",
+        $or: [
+          { name: { $regex: search, $options: "i" } },
+          { email: { $regex: search, $options: "i" } },
+        ],
+      };
+    }
+
+    const total = await User.countDocuments(query);
+
+    const users = await User.find(query)
+      .select("-password")
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
       success: true,
-      count: users.length,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
       data: users,
     });
-
   } catch (err) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      msg: "Failed to fetch users",
+      msg: "Error fetching users",
       error: err.message,
     });
   }
@@ -57,7 +87,6 @@ export const createUser = async (req, res) => {
       msg: "User created successfully",
       data: user,
     });
-
   } catch (err) {
     res.status(500).json({
       success: false,
@@ -79,11 +108,10 @@ export const updateUser = async (req, res) => {
       data.password = await bcrypt.hash(password, 10);
     }
 
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      data,
-      { new: true, runValidators: true }
-    );
+    const user = await User.findByIdAndUpdate(req.params.id, data, {
+      new: true,
+      runValidators: true,
+    });
 
     if (!user) {
       return res.status(404).json({
@@ -97,7 +125,6 @@ export const updateUser = async (req, res) => {
       msg: "User updated successfully",
       data: user,
     });
-
   } catch (err) {
     res.status(500).json({
       success: false,
@@ -123,12 +150,120 @@ export const deleteUser = async (req, res) => {
       success: true,
       msg: "User deleted successfully",
     });
-
   } catch (err) {
     res.status(500).json({
       success: false,
       msg: "User deletion failed",
       error: err.message,
+    });
+  }
+};
+
+
+
+export const changePassword = async (req, res) => {
+  try {
+    const userId = req.user.id; 
+    const { oldPassword, newPassword } = req.body;
+
+    // 1. Find user with password
+    const user = await User.findById(userId).select("+password");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // 2. Check old password
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+
+    if (!isMatch) {
+      return res.status(400).json({ message: "Old password is incorrect" });
+    }
+
+    // 3. Hash new password
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    // 4. Update password
+    user.password = hashedPassword;
+    await user.save();
+
+    res.status(200).json({ message: "Password changed successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const getProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const user = await User.findById(userId).select("-password");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// export const updateProfile = async (req, res) => {
+//   try {
+//     const userId = req.user.id;
+//     const { name } = req.body;
+
+//     const user = await User.findById(userId);
+
+//     if (!user) {
+//       return res.status(404).json({ message: "User not found" });
+//     }
+
+//     if (name) user.name = name;
+
+//     await user.save();
+
+//     const updatedUser = await User.findById(userId).select("-password");
+
+//     res.status(200).json({
+//       message: "Profile updated successfully",
+//       user: updatedUser,
+//     });
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// };
+
+export const updateProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const user = await User.findById(userId);
+
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    if (req.body?.name) user.name = req.body.name;
+
+    if (req.file) {
+      // CloudinaryStorage dono mein se koi ek deta hai
+      user.image = req.file.secure_url || req.file.path;
+      console.log("Uploaded image URL:", user.image); // ← debug ke liye
+    }
+
+    await user.save();
+    const updatedUser = await User.findById(userId).select("-password");
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      user: updatedUser,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      msg: "User update failed",
+      error: error.message,
     });
   }
 };
