@@ -224,95 +224,156 @@ const css = `
     cursor:not-allowed; transform:none; box-shadow:none;
   }
 
-  /* Responsive */
+  /* ─── Layout helpers ──────────────────────────────────────────────────────── */
+
+  /* Main page wrapper */
+  .pr-page-wrap {
+    display: flex;
+    min-height: 100vh;
+    background: #eef2ff;
+  }
+
+  /* Content area — offset for sidebar */
+  .pr-content {
+    flex: 1;
+    margin-left: 256px; /* 64 * 4 = ml-64 */
+    padding: 32px;
+    transition: margin-left 0.3s;
+  }
+
+  /* ─── Responsive breakpoints ─────────────────────────────────────────────── */
+
+  /* Large tablets (≤1024px): shrink sidebar offset a bit */
+  @media (max-width: 1024px) {
+    .pr-content {
+      margin-left: 220px;
+      padding: 24px;
+    }
+    .pr-card-grid {
+      grid-template-columns: 220px 1fr;
+    }
+    .pr-left {
+      padding: 28px 16px;
+    }
+    .pr-right {
+      padding: 24px 20px;
+    }
+  }
+
+  /* Tablets (≤768px): stack card panels, collapsed sidebar */
   @media (max-width: 768px) {
-    .pr-card-grid { grid-template-columns: 1fr !important }
-    .pr-left      { border-right:none; border-bottom:1px solid var(--border) }
-    .pr-row       { grid-template-columns: 1fr !important }
+    .pr-content {
+      margin-left: 0;
+      padding: 16px;
+    }
+    .pr-card-grid {
+      grid-template-columns: 1fr;
+    }
+    .pr-left {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 28px 20px;
+    }
+    .pr-right {
+      padding: 24px 20px;
+    }
+    .pr-row {
+      grid-template-columns: 1fr;
+    }
+    .pr-stats {
+      max-width: 320px;
+    }
+    .pr-footer {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .pr-btn-group {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+
+  /* Small phones (≤480px) */
+  @media (max-width: 480px) {
+    .pr-content {
+      padding: 12px;
+    }
+    .pr-card {
+      border-radius: 14px;
+    }
+    .pr-left {
+      padding: 24px 16px;
+    }
+    .pr-right {
+      padding: 20px 16px;
+    }
+    .pr-av-ring {
+      width: 88px;
+      height: 88px;
+    }
+    .pr-av-initials {
+      font-size: 26px;
+    }
+    .pr-username {
+      font-size: 15px;
+    }
+    .pr-stats {
+      max-width: 100%;
+    }
+    .pr-btn-cancel,
+    .pr-btn-save {
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+    h1 {
+      font-size: 18px !important;
+    }
+  }
+
+  /* Very small phones (≤360px) */
+  @media (max-width: 360px) {
+    .pr-btn-group {
+      flex-direction: column;
+    }
+    .pr-btn-cancel,
+    .pr-btn-save {
+      width: 100%;
+      justify-content: center;
+    }
   }
 `;
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const CameraIcon = () => (
-  <svg
-    width="13"
-    height="13"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
     <circle cx="12" cy="13" r="4" />
   </svg>
 );
 const CheckIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="20 6 9 17 4 12" />
   </svg>
 );
 const UserIcon = () => (
-  <svg
-    width="12"
-    height="12"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-  >
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
     <circle cx="12" cy="7" r="4" />
   </svg>
 );
 const MailIcon = () => (
-  <svg
-    width="12"
-    height="12"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-  >
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <rect x="2" y="4" width="20" height="16" rx="2" />
     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
   </svg>
 );
 const ShieldIcon = () => (
-  <svg
-    width="12"
-    height="12"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-  >
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
   </svg>
 );
 const UploadIcon = () => (
-  <svg
-    width="26"
-    height="26"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="#6366f1"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-  >
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="1.5" strokeLinecap="round">
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     <polyline points="17 8 12 3 7 8" />
     <line x1="12" y1="3" x2="12" y2="15" />
@@ -320,14 +381,7 @@ const UploadIcon = () => (
 );
 const SpinIcon = () => (
   <span className="pr-spin">
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-    >
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
       <path d="M21 12a9 9 0 1 1-6.219-8.56" />
     </svg>
   </span>
@@ -388,14 +442,12 @@ export default function Profile() {
 
       toast.success(res.data.message || "Profile updated!");
 
-      // ✅ update local state
       setUser(res.data.user);
       setPreview(res.data.user.image || "");
       setImage(null);
       setFileName("");
       setIsDirty(false);
 
-      // 🔥 IMPORTANT ADD THIS (HEADER SYNC)
       sessionStorage.setItem("name", res.data.user.name);
       sessionStorage.setItem("image", res.data.user.image);
 
@@ -413,9 +465,9 @@ export default function Profile() {
       <>
         <style>{css}</style>
         <div className="profile-root">
-          <div className="flex min-h-screen" style={{ background: "#eef2ff" }}>
+          <div className="pr-page-wrap">
             <Sidebar />
-            <div className="flex-1 ml-64 flex items-center justify-center">
+            <div className="pr-content" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
               <div
                 style={{
                   background: "#fff",
@@ -430,18 +482,9 @@ export default function Profile() {
                   boxShadow: "0 4px 24px rgba(99,102,241,0.08)",
                 }}
               >
-                <div
-                  className="pr-skeleton"
-                  style={{ width: 96, height: 96, borderRadius: "50%" }}
-                />
-                <div
-                  className="pr-skeleton"
-                  style={{ width: 150, height: 18 }}
-                />
-                <div
-                  className="pr-skeleton"
-                  style={{ width: 110, height: 13 }}
-                />
+                <div className="pr-skeleton" style={{ width: 96, height: 96, borderRadius: "50%" }} />
+                <div className="pr-skeleton" style={{ width: 150, height: 18 }} />
+                <div className="pr-skeleton" style={{ width: 110, height: 13 }} />
               </div>
             </div>
           </div>
@@ -471,20 +514,12 @@ export default function Profile() {
       />
 
       <div className="profile-root">
-        <div className="flex min-h-screen" style={{ background: "#eef2ff" }}>
+        <div className="pr-page-wrap">
           <Sidebar />
 
-          <div className="flex-1 ml-64 p-8 pr-anim">
+          <div className="pr-content pr-anim">
             {/* Breadcrumb */}
-            <div
-              style={{
-                fontSize: 12,
-                color: "#9ca3af",
-                marginBottom: 12,
-                display: "flex",
-                gap: 6,
-              }}
-            >
+            <div style={{ fontSize: 12, color: "#9ca3af", marginBottom: 12, display: "flex", gap: 6 }}>
               <span>Home</span>
               <span>/</span>
               <span style={{ color: "#6366f1", fontWeight: 500 }}>Profile</span>
@@ -527,10 +562,7 @@ export default function Profile() {
                         )}
                       </div>
                     </div>
-                    <div
-                      className="pr-av-edit"
-                      onClick={() => fileRef.current?.click()}
-                    >
+                    <div className="pr-av-edit" onClick={() => fileRef.current?.click()}>
                       <CameraIcon />
                     </div>
                   </div>
@@ -560,9 +592,7 @@ export default function Profile() {
                       <div className="pr-stat-label">Days</div>
                     </div>
                     <div className="pr-stat" style={{ gridColumn: "1/-1" }}>
-                      <div className="pr-stat-val" style={{ color: "#10B981" }}>
-                        Active
-                      </div>
+                      <div className="pr-stat-val" style={{ color: "#10B981" }}>Active</div>
                       <div className="pr-stat-label">Account status</div>
                     </div>
                   </div>
@@ -608,9 +638,7 @@ export default function Profile() {
                       <input
                         className="pr-input"
                         type="text"
-                        value={
-                          user.role.charAt(0).toUpperCase() + user.role.slice(1)
-                        }
+                        value={user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                         disabled
                       />
                     </div>
@@ -625,13 +653,9 @@ export default function Profile() {
                     >
                       <UploadIcon />
                       {fileName ? (
-                        <p>
-                          <span>{fileName}</span> selected ✓
-                        </p>
+                        <p><span>{fileName}</span> selected ✓</p>
                       ) : (
-                        <p>
-                          Drag & drop or <span>browse</span> to upload
-                        </p>
+                        <p>Drag & drop or <span>browse</span> to upload</p>
                       )}
                       <small>JPG, PNG, WEBP · Max 5 MB</small>
                     </div>
@@ -659,13 +683,9 @@ export default function Profile() {
                           disabled={saving || !isDirty}
                         >
                           {saving ? (
-                            <>
-                              <SpinIcon /> Saving…
-                            </>
+                            <><SpinIcon /> Saving…</>
                           ) : (
-                            <>
-                              <CheckIcon /> Save changes
-                            </>
+                            <><CheckIcon /> Save changes</>
                           )}
                         </button>
                       </div>

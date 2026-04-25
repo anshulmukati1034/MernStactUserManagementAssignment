@@ -53,6 +53,7 @@ export default function Login() {
             onSubmit={async (values, { setSubmitting }) => {
               try {
                 setError("");
+
                 const res = await API.post("/auth/login", values);
 
                 const { token, user } = res.data;
@@ -62,27 +63,56 @@ export default function Login() {
                 sessionStorage.setItem("role", user.role);
                 sessionStorage.setItem("userId", user._id);
 
-                const result = await Swal.fire({
+                await Swal.fire({
                   title: "Login Successful",
                   text: `Welcome ${user.name}`,
                   icon: "success",
                   confirmButtonText: "Continue",
                 });
 
-                if (result.isConfirmed) {
-                  navigate(
-                    user.role === "admin" ? "/dashboard" : "/user-dashboard",
-                  );
-                }
+                navigate(
+                  user.role === "admin" ? "/dashboard" : "/user-dashboard",
+                );
               } catch (err) {
-                setError("Invalid email or password");
-                Swal.fire({
-                  title: "Login Failed",
-                  text: "Invalid email or password",
-                  icon: "error",
-                });
+                console.log("Login Error:", err);
+
+                const status = err?.response?.status;
+                const message = err?.response?.data?.msg;
+
+                // INACTIVE USER
+                if (status === 403) {
+                  setError(message || "Account inactive");
+
+                  Swal.fire({
+                    title: "Account Inactive",
+                    text:
+                      message || "Your account is deactivated. Contact admin.",
+                    icon: "warning",
+                  });
+
+                  //  INVALID CREDENTIALS (wrong email/password)
+                } else if (status === 400 || status === 401) {
+                  setError(message || "Invalid email or password");
+
+                  Swal.fire({
+                    title: "Login Failed",
+                    text: message || "Invalid email or password",
+                    icon: "error",
+                  });
+
+                  // SERVER ERROR
+                } else {
+                  setError("Something went wrong. Please try again later.");
+
+                  Swal.fire({
+                    title: "Server Error",
+                    text: "Please try again later.",
+                    icon: "error",
+                  });
+                }
+              } finally {
+                setSubmitting(false);
               }
-              setSubmitting(false);
             }}
           >
             {({ isSubmitting }) => (

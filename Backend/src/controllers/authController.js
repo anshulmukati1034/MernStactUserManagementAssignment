@@ -38,6 +38,12 @@ export const login = async (req, res) => {
       return res.status(400).json({ msg: "Invalid credentials" });
     }
 
+     if (user.status === 0) {
+      return res.status(403).json({
+        msg: "Your account is inactive. Please contact admin.",
+      });
+    }
+
     const match = await bcrypt.compare(password, user.password);
 
     if (!match) {
@@ -46,7 +52,7 @@ export const login = async (req, res) => {
 
     res.json({
       token: generateToken(user),
-      user: { name: user.name, role: user.role }
+      user: { name: user.name, role: user.role, status: user.status }
     });
 
   } catch (err) {

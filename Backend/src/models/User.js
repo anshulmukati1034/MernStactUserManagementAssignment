@@ -21,7 +21,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Password is required"],
       minlength: [6, "Password must be at least 6 characters"],
-      select: false, // Don't return password by default
+      select: false,
     },
     role: {
       type: String,
@@ -32,12 +32,18 @@ const userSchema = new mongoose.Schema(
       required: [true, "Role is required"],
       default: "user",
     },
-      image: {
+    image: {
       type: String,
       default: "",
     },
+    
+    status: {
+      type: Number,
+      enum: [0, 1], 
+      default: 1,
+    },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 export default mongoose.model("User", userSchema);

@@ -12,6 +12,7 @@ import {
   changePassword,
   getProfile,
   updateProfile,
+  toggleUserStatus,
 } from "../controllers/userController.js";
 
 const router = express.Router();
@@ -27,6 +28,8 @@ router.put(
   upload.single("image"), 
   updateProfile
 );
+
+router.post("/update-status", toggleUserStatus);
 
 router.get("/", getUsers);
 router.post("/", createUser);
